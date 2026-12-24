@@ -80,9 +80,25 @@
     header.hero h1{font-size:1.55rem;}
     .member-head img{width:80px;height:80px;}
   }
+
+.top-nav{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:12px 20px;background:#12365c;color:#fff}
+.top-nav a{color:#fff;text-decoration:none;font-weight:600;font-size:14px;opacity:.92}
+.top-nav a:hover{opacity:1;text-decoration:underline}
+.top-nav .tn-brand{font-weight:800;margin-right:auto;font-size:15px}
+.group-note{max-width:760px;margin:-6px 0 18px;color:#526477;font-size:15px}
+.dept-title{margin:26px 0 10px;font-size:16px;color:#12365c;letter-spacing:.01em}
+.foot-links{margin:10px 0 0;font-weight:600}
+.foot-links a{color:#12365c}
 </style>
 </head>
 <body>
+<nav class="top-nav" aria-label="Site">
+  <a class="tn-brand" href="https://prayagi-store-and-services.github.io/">Prayagi Store &amp; Services</a>
+  <a href="#company">About</a>
+  <a href="#team">The team</a>
+  <a href="#funny-videos">Office comedy</a>
+  <a href="https://prayagi-store-and-services.github.io/netra-eco/">Netra Eco</a>
+</nav>
 <header class="hero">
   <h1>Prayagi Store &amp; Services</h1>
   <p class="sub">Meet the Team - our fictional AI crew, their real daily work, and their completely unserious resumes.</p>
@@ -124,6 +140,7 @@
   </main>
   <footer>
     <p>Prayagi Store &amp; Services - Meet the Team. The President, the Vice President and one tester are real people. The other team members are fictional AI personas, with AI-generated illustration photos where shown - none of them exist.</p>
+    <p class="foot-links"><a href="https://prayagi-store-and-services.github.io/">Official website</a> <span aria-hidden="true">·</span> <a href="https://prayagi-store-and-services.github.io/netra-eco/">Netra Eco</a></p>
   </footer>
 </div>
 
@@ -335,12 +352,32 @@ const team = [
 const container = document.getElementById('members');
 const deptOrder = ["Leadership","Senior Management Team","Management","Tech","Social","Security","Testing","Operations"];
 const sorted = deptOrder.flatMap(d => team.filter(m => m.dept === d));
-let lastDept = "";
-for (const m of sorted) {
+// Two kinds of member, kept apart so nobody has to guess which is which.
+const isHuman = m => m.human === true;
+const groups = [
+  { title: 'Human staff (real people)',
+    note: 'Real people who work at Prayagi Store & Services.',
+    list: sorted.filter(isHuman) },
+  { title: 'AI personas (fictional)',
+    note: 'Fictional characters played by AI assistants. None of them is a person; the photos on these cards are AI-generated illustrations.',
+    list: sorted.filter(m => !isHuman(m)) }
+];
+for (const group of groups) {
+  if (!group.list.length) continue;
+  const gh = document.createElement('h2');
+  gh.className = 'section-title';
+  gh.textContent = group.title;
+  container.appendChild(gh);
+  const gp = document.createElement('p');
+  gp.className = 'group-note';
+  gp.textContent = group.note;
+  container.appendChild(gp);
+  let lastDept = "";
+for (const m of group.list) {
   if (m.dept !== lastDept) {
     lastDept = m.dept;
-    const h = document.createElement('h2');
-    h.className = 'section-title';
+    const h = document.createElement('h3');
+    h.className = 'dept-title';
     h.textContent = m.dept;
     container.appendChild(h);
   }
@@ -377,6 +414,7 @@ for (const m of sorted) {
     ${m.status ? `<div class="status-box">${m.status}</div>` : ``}
   `;
   container.appendChild(card);
+}
 }
 </script>
 </body>
